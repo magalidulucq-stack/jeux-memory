@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémory – L'effet de serre et le réchauffement climatique</title>
+<style>
+:root{
+ --forest:#185b50;--leaf:#3c9467;--mint:#eaf6ef;--sky:#dff3fa;
+ --ink:#173b3c;--orange:#f2a34a;--cream:#fffdf6;--line:#cfe4dc;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:var(--ink);
+ font-family:"Trebuchet MS",Arial,sans-serif;
+ background:linear-gradient(180deg,#ccecf8 0%,#edf9f7 48%,#e5f1df 100%);
+}
+.wrap{max-width:1120px;margin:auto;padding:22px 18px 38px}
+header{
+ position:relative;overflow:hidden;padding:26px 30px;border-radius:26px;color:white;
+ background:linear-gradient(115deg,#14594f,#27866b 68%,#73ad69);
+ box-shadow:0 12px 28px #164c4430;
+}
+header:after{content:"";position:absolute;width:250px;height:250px;right:-65px;top:-130px;border-radius:50%;background:#ffffff17}
+.kicker{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;font-weight:900;opacity:.9}
+h1{font-size:clamp(1.9rem,5vw,3rem);margin:8px 0 7px;line-height:1.05}
+header p{margin:0;max-width:730px;font-size:1.03rem;line-height:1.5}
+.planet{position:absolute;right:30px;bottom:15px;font-size:clamp(3rem,8vw,5.5rem)}
+.instructions{
+ margin:18px 0;padding:15px 18px;border:1px solid #d5e9e2;border-radius:17px;
+ background:#ffffffd9;display:flex;gap:12px;align-items:flex-start;line-height:1.45
+}
+.instructions .icon{font-size:1.55rem}
+.status{display:flex;align-items:center;gap:12px;margin:18px 2px 14px;flex-wrap:wrap}
+.counter{font-weight:900;color:var(--forest);white-space:nowrap}
+.track{height:12px;flex:1;min-width:120px;background:#ffffffc9;border-radius:20px;overflow:hidden}
+.track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3a448,#66b77b);transition:width .3s}
+.moves{margin-left:auto;color:#52706a;font-weight:700}
+.timer{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;background:#fffdf6;border:1px solid var(--line);color:var(--forest);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer .clock{font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.card{display:block;width:100%;height:190px;padding:0;border:0;background:transparent;color:inherit;appearance:none;-webkit-appearance:none;perspective:1000px;cursor:pointer;outline:none}
+.card-inner{display:block;height:100%;width:100%;position:relative;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.7,.2,1)}
+.card.flipped .card-inner,.card.matched .card-inner{transform:rotateY(180deg)}
+.face{
+ display:flex;position:absolute;inset:0;border-radius:19px;backface-visibility:hidden;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:15px;border:2px solid #d2e6df;box-shadow:0 7px 15px #1a514018;
+}
+.back{color:white;border-color:#1b6659;background:linear-gradient(145deg,#17675d,#2c9470);overflow:hidden}
+.back:before{content:"";position:absolute;inset:9px;border:1px dashed #ffffff80;border-radius:13px}
+.back .questionmark{font-size:3.1rem;font-weight:900;line-height:1}
+.back small{margin-top:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.front{transform:rotateY(180deg);background:var(--cream);border-color:#d6e8df}
+.front .symbol{font-size:2.45rem;line-height:1;margin-bottom:10px}
+.front .kind{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:#4b9271;margin-bottom:7px}
+.front .words{display:block;width:100%;font-size:clamp(.86rem,1.3vw,1rem);line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.card.matched .front{background:#e2f5e8;border-color:#4aa66d;box-shadow:0 0 0 3px #4aa66d25,0 7px 15px #1a514018}
+.card:focus-visible .face{outline:4px solid #f1a342;outline-offset:3px}
+.card:disabled{cursor:default}
+.feedback{
+ display:none;margin-top:18px;padding:14px 18px;border-radius:15px;line-height:1.45;font-weight:700
+}
+.feedback.show{display:block}
+.feedback.good{background:#e5f6e9;border:1px solid #a9d8b6;color:#205b38}
+.feedback.try{background:#fff3e7;border:1px solid #f0c99e;color:#78491e}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+button{border:0;border-radius:13px;padding:12px 18px;font-size:.98rem;font-weight:900;cursor:pointer}
+button.primary{background:var(--forest);color:white}
+button.light{background:#ffffffd9;color:var(--forest);border:1px solid var(--line)}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+#win{display:none;margin-top:18px;padding:22px;text-align:center;background:#fffdf6;border:2px solid #a8d7b4;border-radius:20px;box-shadow:0 8px 22px #164c4415}
+#win.show{display:block}
+#win .trophy{font-size:3rem}
+#win h2{color:var(--forest);margin:8px 0}
+#win p{margin:6px 0 16px;line-height:1.5}
+.note{text-align:center;color:#58736c;font-size:.85rem;margin:18px 0 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{height:180px}}
+@media(max-width:520px){.wrap{padding:13px 10px 28px}header{padding:22px 20px}.planet{right:12px;opacity:.55}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{height:170px}.front .words{font-size:.88rem}.moves{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.card-inner,.track span{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+ <div class="kicker">SVT · Niveau 5e</div>
+ <h1>Le mémory du climat</h1>
+ <p>Retrouve les 5 paires : associe chaque question à la carte qui donne la bonne réponse.</p>
+ <div class="planet" aria-hidden="true">🌍</div>
+</header>
+
+<section class="instructions">
+ <div class="icon" aria-hidden="true">🃏</div>
+ <div><strong>Comment jouer ?</strong><br>
+ Clique sur deux cartes pour les retourner. Si elles forment une paire, elles restent visibles et sont bloquées. Si elles ne vont pas ensemble, elles se retournent après un court instant. Retrouve les 5 paires !</div>
+</section>
+
+<div class="status">
+ <span class="counter" id="pairCount">Paires trouvées : 0 / 5</span>
+ <div class="track" aria-label="Progression"><span id="progress"></span></div>
+ <span class="moves" id="moves">Essais : 0</span>
+ <span class="timer" aria-live="off"><span class="clock">⏱</span><span id="timer">00:00</span></span>
+</div>
+
+<section class="grid" id="grid" aria-label="Plateau de mémory"></section>
+<div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+<div class="controls">
+ <span style="color:#52706a;font-size:.9rem">Astuce : lis bien les deux cartes avant de choisir.</span>
+ <button class="light" id="restart" type="button">↻ Recommencer</button>
+</div>
+
+<section id="win" aria-live="polite">
+ <div class="trophy">🏆🌱</div>
+ <h2>Bravo, toutes les paires sont retrouvées !</h2>
+ <p id="winText"></p>
+ <button class="primary" id="playAgain" type="button">Rejouer</button>
+</section>
+<p class="note">Un jeu pour comprendre l'effet de serre et le réchauffement climatique.</p>
+</main>
+
+<script>
+const pairData = [
+ {id:1, a:{kind:"Question",icon:"🌡️",text:"Quelle est la température moyenne de la Terre grâce à l'effet de serre naturel ?"},
+       b:{kind:"Réponse",icon:"🌍",text:"+15 °C. Sans gaz à effet de serre, elle serait d'environ −18 °C : la Terre serait beaucoup plus froide."}},
+ {id:2, a:{kind:"Question",icon:"☀️",text:"Que deviennent une partie des rayons infrarouges renvoyés par les sols et les océans ?"},
+       b:{kind:"Réponse",icon:"🧣",text:"Les gaz à effet de serre en absorbent une partie et la réémettent dans toutes les directions, notamment vers le sol."}},
+ {id:3, a:{kind:"Question",icon:"💨",text:"Quels sont trois gaz à effet de serre importants dans l'atmosphère ?"},
+       b:{kind:"Réponse",icon:"🫧",text:"Le dioxyde de carbone (CO₂), la vapeur d'eau et le méthane (CH₄)."}},
+ {id:4, a:{kind:"Question",icon:"🏭",text:"Quelles activités humaines ajoutent des gaz à effet de serre dans l'atmosphère ?"},
+       b:{kind:"Réponse",icon:"🚗",text:"Les industries, les transports en voiture et l'élevage des animaux."}},
+ {id:5, a:{kind:"Question",icon:"🧥",text:"Que représente l'image de la Terre qui porte trop de manteaux ?"},
+       b:{kind:"Réponse",icon:"🌡️",text:"Trop de gaz à effet de serre retiennent davantage de chaleur : la Terre se réchauffe. Cela peut aggraver certains événements extrêmes."}}
+];
+
+const grid = document.getElementById("grid");
+const pairCount = document.getElementById("pairCount");
+const progress = document.getElementById("progress");
+const movesEl = document.getElementById("moves");
+const feedback = document.getElementById("feedback");
+const win = document.getElementById("win");
+let first = null, second = null, lock = false, found = 0, moves = 0, mismatchTimer = null;
+let startTime = null, elapsedSeconds = 0, timerInterval = null, gameFinished = false;
+
+function shuffle(items){
+ const arr = [...items];
+ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+ return arr;
+}
+function makeCard(item){
+ const card = document.createElement("button");
+ card.type = "button";
+ card.className = "card";
+ card.dataset.pair = item.pair;
+ card.dataset.side = item.side;
+ card.setAttribute("aria-label","Carte retournée, cliquer pour découvrir");
+ card.innerHTML = `
+  <span class="card-inner">
+   <span class="face back"><span class="questionmark">?</span><small>Mémory climat</small></span>
+   <span class="face front"><span class="symbol">${item.icon}</span><span class="kind">${item.kind}</span><span class="words">${item.text}</span></span>
+  </span>`;
+ card.addEventListener("click",()=>flip(card));
+ return card;
+}
+function formatTime(totalSeconds){
+ const minutes = Math.floor(totalSeconds / 60).toString().padStart(2,"0");
+ const seconds = (totalSeconds % 60).toString().padStart(2,"0");
+ return `${minutes}:${seconds}`;
+}
+function updateTimer(){
+ if(startTime === null || gameFinished) return;
+ elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+ document.getElementById("timer").textContent = formatTime(elapsedSeconds);
+}
+function startTimer(){
+ if(startTime !== null || gameFinished) return;
+ startTime = Date.now();
+ timerInterval = setInterval(updateTimer, 250);
+}
+function stopTimer(){
+ updateTimer();
+ gameFinished = true;
+ if(timerInterval !== null){
+   clearInterval(timerInterval);
+   timerInterval = null;
+ }
+}
+function showFeedback(type,message){
+ feedback.className = `feedback show ${type}`;
+ feedback.textContent = message;
+}
+function flip(card){
+ if(lock || gameFinished || card===first || card.classList.contains("matched") || card.classList.contains("flipped")) return;
+ startTimer();
+ card.classList.add("flipped");
+ card.setAttribute("aria-label",card.dataset.side==="A"?"Carte question révélée":"Carte réponse révélée");
+ if(!first){first=card;return;}
+ second=card; lock=true; moves++; movesEl.textContent=`Essais : ${moves}`;
+ if(first.dataset.pair===second.dataset.pair){
+   first.classList.add("matched"); second.classList.add("matched");
+   first.disabled=true; second.disabled=true;
+   first.setAttribute("aria-label","Paire trouvée, carte bloquée");
+   second.setAttribute("aria-label","Paire trouvée, carte bloquée");
+   found++; pairCount.textContent=`Paires trouvées : ${found} / 5`;
+   progress.style.width=`${found/5*100}%`;
+   showFeedback("good","✨ Bravo ! Tu as trouvé une paire. Les deux cartes restent visibles : elles sont verrouillées.");
+   first=null; second=null; lock=false;
+   if(found===5){
+     stopTimer();
+     win.classList.add("show");
+     document.getElementById("winText").textContent=`Tu as retrouvé les 5 paires en ${moves} essais et en ${formatTime(elapsedSeconds)}. ${moves<=7?"Très bon sens de l'observation !": "Bien joué, tu connais maintenant mieux l'effet de serre !"}`;
+     win.scrollIntoView({behavior:"smooth",block:"nearest"});
+   }
+ }else{
+   showFeedback("try","Pas de paire cette fois ! Observe les cartes, mémorise leur place : elles vont se retourner.");
+   mismatchTimer=setTimeout(()=>{
+     first.classList.remove("flipped"); second.classList.remove("flipped");
+     first.setAttribute("aria-label","Carte retournée, cliquer pour découvrir");
+     second.setAttribute("aria-label","Carte retournée, cliquer pour découvrir");
+     first=null;second=null;lock=false;
+     feedback.className="feedback";
+   },1150);
+ }
+}
+function startGame(){
+ if(mismatchTimer) clearTimeout(mismatchTimer);
+ if(timerInterval !== null) clearInterval(timerInterval);
+ startTime=null;elapsedSeconds=0;timerInterval=null;gameFinished=false;
+ document.getElementById("timer").textContent="00:00";
+ first=null;second=null;lock=false;found=0;moves=0;
+ pairCount.textContent="Paires trouvées : 0 / 5";movesEl.textContent="Essais : 0";
+ progress.style.width="0%";feedback.className="feedback";win.classList.remove("show");
+ const cards=[];
+ pairData.forEach(p=>{
+   cards.push({pair:String(p.id),side:"A",...p.a});
+   cards.push({pair:String(p.id),side:"B",...p.b});
+ });
+ grid.innerHTML="";
+ shuffle(cards).forEach(item=>grid.appendChild(makeCard(item)));
+}
+document.getElementById("restart").addEventListener("click",startGame);
+document.getElementById("playAgain").addEventListener("click",startGame);
+startGame();
+</script>
+</body>
+</html>
